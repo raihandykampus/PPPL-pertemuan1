@@ -3,31 +3,47 @@ package org.example;
 import java.util.ArrayList;
 import java.util.List;
 
+class InsufficientFundsException extends Exception {
+    public InsufficientFundsException(String message) {
+        super(message);
+    }
+}
+
 public class Wallet {
-    private String name;
-    private List<Integer> cash;
+    private Owner owner;
+    private int cash;
     private List<String[]> cards;
 
-    public Wallet(String name) {
-        this.name = name;
-        this.cash = new ArrayList<>();
+    public Wallet() {
+        this.owner = null;
+        this.cash = 0;
         this.cards = new ArrayList<>();
     }
 
-    public String getName() {
-        return name;
+    public Wallet(Owner owner) {
+        this.owner = owner;
+        this.cash = 0;
+        this.cards = new ArrayList<>();
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public Owner getOwner() {
+        return owner;
     }
 
-    public List<Integer> getCash() {
+    public void setOwner(Owner owner) {
+        this.owner = owner;
+    }
+
+    public int getCash() {
         return cash;
     }
 
-    public void setCash(List<Integer> cash) {
+    public void setCash(int cash) {
         this.cash = cash;
+    }
+
+    public String getOwnerName() {
+        return (owner != null) ? owner.getName() : "No Owner";
     }
 
     public List<String[]> getCards() {
@@ -38,54 +54,48 @@ public class Wallet {
         this.cards = cards;
     }
 
-    // method duit-duit
-
-    public boolean withdraw(int jumlah){
-        showCash();
-        for (int i=0; i < cash.size(); i++){
-            if (cash.get(i) == jumlah){
-                cash.remove(i);
-                System.out.println("selembar uang senilai "+ jumlah +" diambil dari dompet");
-
-                return true;
-            }
+    public boolean withdraw(int jumlah) throws InsufficientFundsException {
+        if (jumlah <= 0) {
+            throw new IllegalArgumentException("Jumlah penarikan harus positif");
         }
-        System.out.println("tidak ada selembar uang "+ jumlah +", ambil nilai lain");
-        return false;
-    }
 
-    public void deposit(int jumlah){
-        cash.add(jumlah);
-        System.out.println("selembar uang senilai "+ jumlah +" dimasukkan ke dompet");
-    }
-
-    public int getTotalCash(){
-        int total=0;
-        for (int uang : cash){
-            total += uang;
+        if (cash < jumlah) {
+            throw new InsufficientFundsException("Saldo tidak mencukupi. Saldo: " + cash + ", Tarik: " + jumlah);
         }
-        return total;
+
+        cash -= jumlah;
+        System.out.println("Uang senilai Rp" + jumlah + " diambil dari dompet. Sisa saldo: Rp" + cash);
+        return true;
     }
 
-    public void showCash(){
-        if (cash.isEmpty()){
+    public void deposit(int jumlah) {
+        if (jumlah <= 0) {
+            throw new IllegalArgumentException("Jumlah deposit harus positif");
+        }
+        cash += jumlah;
+        System.out.println("Uang senilai Rp" + jumlah + " dimasukkan ke dompet. Saldo sekarang: Rp" + cash);
+    }
+
+    public int getTotalCash() {
+        return cash;
+    }
+
+    public void showCash() {
+        if (cash == 0) {
             System.out.println("Tidak ada cash");
         }
         else {
-            System.out.println("Isi dompet: "+ cash);
-            System.out.println("Total: Rp"+ getTotalCash());
+            System.out.println("Total cash di dompet: Rp" + cash);
         }
     }
 
-
-    // method kartu-kartu
-    public void addCard(String bank, int accountnumbernumber){
+    public void addCard(String bank, int accountnumbernumber) {
         String[] newCard = {bank, String.valueOf(accountnumbernumber)};
         cards.add(newCard);
         System.out.println("Kartu " + bank + " ditambahkan");
     }
 
-    public boolean removeCard(int index){
+    public boolean removeCard(int index) {
         showCards();
         if (index >= 0 && index < cards.size()) {
             cards.remove(index);
@@ -93,11 +103,10 @@ public class Wallet {
             return true;
         }
         return false;
-
     }
 
     public void showCards() {
-        if (cards.isEmpty()){
+        if (cards.isEmpty()) {
             System.out.println("Tidak ada kartu");
         }
         else {
